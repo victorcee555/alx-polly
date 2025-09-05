@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/app/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard" },
@@ -12,6 +14,12 @@ const navigation = [
 
 export function Navigation() {
   const pathname = usePathname();
+  const { user, session } = useAuth();
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  };
 
   return (
     <nav className="bg-white shadow-sm border-b">
@@ -44,19 +52,27 @@ export function Navigation() {
 
           {/* User Menu */}
           <div className="flex items-center space-x-4">
-            <div className="hidden md:block">
-              <span className="text-sm text-gray-600">Welcome, User</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Link href="/login">
-                <Button variant="outline" size="sm">
-                  Sign In
+            {user ? (
+              <>
+                <div className="hidden md:block">
+                  <span className="text-sm text-gray-600">{user.email}</span>
+                </div>
+                <Button variant="outline" size="sm" onClick={handleLogout}>
+                  Logout
                 </Button>
-              </Link>
-              <Link href="/register">
-                <Button size="sm">Sign Up</Button>
-              </Link>
-            </div>
+              </>
+            ) : (
+              <div className="flex items-center space-x-2">
+                <Link href="/login">
+                  <Button variant="outline" size="sm">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/register">
+                  <Button size="sm">Sign Up</Button>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>
